@@ -3,15 +3,22 @@ import { Shell } from "@/components/Shell";
 import { Step } from "@/components/Step";
 import { BrandLogo } from "@/components/BrandLogo";
 import { AppLink } from "@/components/AppLink";
-import { HERO_SUBTITLE, HERO_TAGLINE, READ_FAQS_LABEL, STEPS, VIEW_STATS_LABEL, WHY_GOCLAIM } from "@/lib/copy";
+import {
+  getHeroSubtitle,
+  getSteps,
+  getWhyGoClaim,
+  HERO_TAGLINE,
+  READ_FAQS_LABEL,
+  VIEW_STATS_LABEL,
+} from "@/lib/copy";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "GoClaim | Your UBI, on autopilot." },
-      { name: "description", content: "GoClaim claims GoodDollar for you every day and sends it straight to your wallet." },
+      { name: "description", content: getHeroSubtitle() },
       { property: "og:title", content: "GoClaim | Your UBI, on autopilot." },
-      { property: "og:description", content: "GoClaim claims GoodDollar for you every day and sends it straight to your wallet." },
+      { property: "og:description", content: getHeroSubtitle() },
       { property: "og:url", content: "/" },
     ],
     links: [{ rel: "canonical", href: "/" }],
@@ -20,6 +27,10 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const heroSubtitle = getHeroSubtitle();
+  const steps = getSteps();
+  const whyGoClaim = getWhyGoClaim();
+
   return (
     <Shell nav="home">
       <section className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-12">
@@ -28,13 +39,12 @@ function Index() {
           <h1 className="mt-6 font-display font-extrabold text-4xl md:text-5xl lg:text-6xl text-white leading-[1.05]">
             {HERO_TAGLINE}
           </h1>
-          <p className="mt-4 text-base md:text-lg text-white/85 font-sans max-w-md">{HERO_SUBTITLE}</p>
+          <p className="mt-4 text-base md:text-lg text-white/85 font-sans max-w-md">
+            {heroSubtitle}
+          </p>
           <div className="mt-16 w-full pt-12 lg:max-w-md">
             <AppLink />
-            <nav
-              className="mt-4 grid w-full grid-cols-2 gap-3"
-              aria-label="Explore GoClaim"
-            >
+            <nav className="mt-4 grid w-full grid-cols-2 gap-3" aria-label="Explore GoClaim">
               <Link to="/stats" className="section-label-inverse block w-full py-3.5 text-center">
                 {VIEW_STATS_LABEL}
               </Link>
@@ -47,8 +57,14 @@ function Index() {
 
         <div className="hidden lg:block">
           <div className="space-y-3">
-            {STEPS.map((step, i) => (
-              <Step key={step.title} n={i + 1} title={step.title} description={step.description} variant="card" />
+            {steps.map((step, i) => (
+              <Step
+                key={step.title}
+                n={i + 1}
+                title={step.title}
+                description={step.description}
+                variant="card"
+              />
             ))}
           </div>
         </div>
@@ -57,8 +73,14 @@ function Index() {
       <section className="mt-12 lg:hidden">
         <h2 className="font-display font-bold text-white text-lg mb-4">How it works</h2>
         <div className="grid gap-4">
-          {STEPS.map((step, i) => (
-            <Step key={step.title} n={i + 1} title={step.title} description={step.description} variant="inline" />
+          {steps.map((step, i) => (
+            <Step
+              key={step.title}
+              n={i + 1}
+              title={step.title}
+              description={step.description}
+              variant="inline"
+            />
           ))}
         </div>
       </section>
@@ -66,7 +88,7 @@ function Index() {
       <section className="hidden lg:block mt-16">
         <h2 className="font-display font-bold text-white text-lg mb-4">Why GoClaim</h2>
         <div className="grid grid-cols-3 gap-4">
-          {WHY_GOCLAIM.map((item) => (
+          {whyGoClaim.map((item) => (
             <div key={item.title} className="surface-inline">
               <div>
                 <h3 className="font-display font-bold text-base text-white">{item.title}</h3>

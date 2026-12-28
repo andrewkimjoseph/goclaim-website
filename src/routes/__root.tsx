@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { queryClient, queryPersistOptions } from "../lib/query-persist";
+import { getHeroSubtitle } from "../lib/copy";
 
 function NotFoundComponent() {
   return (
@@ -83,8 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "GoClaim | Your UBI, on autopilot." },
       {
         name: "description",
-        content:
-          "GoClaim claims GoodDollar for you every day and sends it straight to your wallet.",
+        content: getHeroSubtitle(),
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "GoClaim" },
@@ -93,13 +93,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: "GoClaim | Your UBI, on autopilot." },
       {
         property: "og:description",
-        content:
-          "GoClaim claims GoodDollar for you every day and sends it straight to your wallet.",
+        content: getHeroSubtitle(),
       },
       {
         name: "twitter:description",
-        content:
-          "GoClaim claims GoodDollar for you every day and sends it straight to your wallet.",
+        content: getHeroSubtitle(),
       },
       {
         property: "og:image",
