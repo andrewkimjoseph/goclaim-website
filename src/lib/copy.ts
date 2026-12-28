@@ -1,30 +1,75 @@
+import { isPublicGoClaimPeriod } from "@/lib/goClaimSchedule";
+
 export const APP_URL = "https://app.goclaim.xyz";
 export const OPEN_GOCLAIM_LABEL = "Open GoClaim";
 export const VIEW_STATS_LABEL = "View stats";
 export const READ_FAQS_LABEL = "Read FAQs";
 export const ACCOUNT_CREATION_PAUSED_NOTE =
   "GoClaim is not registering new accounts at the moment. Existing accounts are unaffected.";
-
+export const PUBLIC_GOCLAIMS_END_NOTE = "Public GoClaims end after 31 December 2026.";
+export const PUBLIC_GOCLAIMS_STOPPED_NOTE = "Public GoClaims stopped after 31 December 2026.";
 
 export const HERO_TAGLINE = "Your UBI, on autopilot.";
-export const HERO_SUBTITLE =
-  "GoClaim claims GoodDollar daily and sends G$ straight to your wallet.";
+
+export function getHeroSubtitle(now: Date = new Date()): string {
+  if (isPublicGoClaimPeriod(now)) {
+    return `GoClaim claims GoodDollar daily and sends G$ straight to your wallet. ${PUBLIC_GOCLAIMS_END_NOTE}`;
+  }
+  return PUBLIC_GOCLAIMS_STOPPED_NOTE;
+}
 
 export const ABOUT_SUBTITLE = "Autopilot GoodDollar UBI for verified humans on Celo.";
-export const ABOUT_BLURB =
-  "GoClaim is a decentralized app that claims your daily GoodDollar UBI for you. After a one-time setup, a smart account runs in the background — no daily check-ins needed.";
 
-export const STEPS = [
-  { title: "Connect", description: "Connect the wallet where you receive GoodDollar." },
-  { title: "Link", description: "One quick approval links your GoClaim smart account to GoodDollar." },
-  { title: "Earn", description: "G$ is claimed daily and sent to your wallet automatically." },
-] as const;
+export function getAboutBlurb(now: Date = new Date()): string {
+  if (isPublicGoClaimPeriod(now)) {
+    return `GoClaim is a decentralized app that claims your daily GoodDollar UBI for you. After a one-time setup, a smart account runs in the background — no daily check-ins needed. ${PUBLIC_GOCLAIMS_END_NOTE}`;
+  }
+  return `GoClaim claimed daily GoodDollar UBI for verified humans on Celo. ${PUBLIC_GOCLAIMS_STOPPED_NOTE}`;
+}
 
-export const WHY_GOCLAIM = [
-  { title: "Set it once", description: "A one-time GoodDollar link, then nothing to remember." },
-  { title: "Daily at 12:00 UTC", description: "Claims run every day and land in your wallet right after." },
-  { title: "Your wallet, your G$", description: "G$ goes straight to the verified wallet you connected." },
-] as const;
+export function getSteps(now: Date = new Date()) {
+  return [
+    { title: "Connect", description: "Connect the wallet where you receive GoodDollar." },
+    {
+      title: "Link",
+      description: "One quick approval links your GoClaim smart account to GoodDollar.",
+    },
+    {
+      title: "Earn",
+      description: isPublicGoClaimPeriod(now)
+        ? `G$ is claimed daily and sent to your wallet automatically. ${PUBLIC_GOCLAIMS_END_NOTE}`
+        : PUBLIC_GOCLAIMS_STOPPED_NOTE,
+    },
+  ] as const;
+}
+
+export function getWhyGoClaim(now: Date = new Date()) {
+  if (isPublicGoClaimPeriod(now)) {
+    return [
+      {
+        title: "Set it once",
+        description: "A one-time GoodDollar link, then nothing to remember.",
+      },
+      {
+        title: "Daily at 12:00 UTC",
+        description: `Claims run every day through 31 December 2026 and land in your wallet right after.`,
+      },
+      {
+        title: "Your wallet, your G$",
+        description: "G$ goes straight to the verified wallet you connected.",
+      },
+    ] as const;
+  }
+
+  return [
+    { title: "Set it once", description: "A one-time GoodDollar link, then nothing to remember." },
+    { title: "Claims stopped", description: PUBLIC_GOCLAIMS_STOPPED_NOTE },
+    {
+      title: "Your wallet, your G$",
+      description: "G$ goes straight to the verified wallet you connected.",
+    },
+  ] as const;
+}
 
 export const TRUST_TITLE = "Your wallet stays yours";
 export const TRUST_BLURB =
@@ -49,45 +94,55 @@ export const BUILT_WITH = [
 
 export type FaqEntry = { q: string; a: string };
 
-const BASE_FAQS: FaqEntry[] = [
-  {
-    q: "What is GoClaim?",
-    a: "GoClaim claims your daily GoodDollar UBI and sends G$ to your wallet automatically.",
-  },
-  {
-    q: "Who can use it?",
-    a: "Anyone with a GoodDollar-verified root wallet on Celo. Linked wallets won't work.",
-  },
-  {
-    q: "How does setup work?",
-    a: "Connect your wallet, sign in, then link your GoClaim smart account to GoodDollar once.",
-  },
-  {
-    q: "When are claims made?",
-    a: "Every day at 12:00 PM UTC. G$ is sent to your wallet right after each claim.",
-  },
-  {
-    q: "Where does my G$ go?",
-    a: "Straight to the root wallet you connected — where you receive GoodDollar.",
-  },
-  {
-    q: "What is the smart account?",
-    a: "A GoClaim-managed account on Celo that claims UBI on your behalf after one GoodDollar approval.",
-  },
-  {
-    q: "Do I need to come back every day?",
-    a: "No. After setup, GoClaim handles daily claims automatically.",
-  },
-  {
-    q: "Is sign-in free?",
-    a: "Yes. Sign-in uses a free wallet message. You only pay gas for the one-time GoodDollar link.",
-  },
-];
-
 const ACCOUNT_CREATION_FAQ_Q = "Can I create a new GoClaim account?";
 const SETUP_FAQ_Q = "How does setup work?";
 
-export function getFaqs(accountCreationEnabled: boolean): FaqEntry[] {
+function getBaseFaqs(now: Date): FaqEntry[] {
+  const publicClaimsOpen = isPublicGoClaimPeriod(now);
+
+  return [
+    {
+      q: "What is GoClaim?",
+      a: publicClaimsOpen
+        ? `GoClaim claims your daily GoodDollar UBI and sends G$ to your wallet automatically. ${PUBLIC_GOCLAIMS_END_NOTE}`
+        : `${PUBLIC_GOCLAIMS_STOPPED_NOTE} You can still open GoClaim to view your claim history.`,
+    },
+    {
+      q: "Who can use it?",
+      a: "Anyone with a GoodDollar-verified root wallet on Celo. Linked wallets won't work.",
+    },
+    {
+      q: "How does setup work?",
+      a: "Connect your wallet, sign in, then link your GoClaim smart account to GoodDollar once.",
+    },
+    {
+      q: "When are claims made?",
+      a: publicClaimsOpen
+        ? "Every day at 12:00 PM UTC through 31 December 2026. G$ is sent to your wallet right after each claim."
+        : PUBLIC_GOCLAIMS_STOPPED_NOTE,
+    },
+    {
+      q: "Where does my G$ go?",
+      a: "Straight to the root wallet you connected — where you receive GoodDollar.",
+    },
+    {
+      q: "What is the smart account?",
+      a: "A GoClaim-managed account on Celo that claims UBI on your behalf after one GoodDollar approval.",
+    },
+    {
+      q: "Do I need to come back every day?",
+      a: publicClaimsOpen
+        ? "No. After setup, GoClaim handles daily claims automatically through 31 December 2026."
+        : "Public GoClaims have stopped. Open GoClaim anytime to see your claim history.",
+    },
+    {
+      q: "Is sign-in free?",
+      a: "Yes. Sign-in uses a free wallet message. You only pay gas for the one-time GoodDollar link.",
+    },
+  ];
+}
+
+export function getFaqs(accountCreationEnabled: boolean, now: Date = new Date()): FaqEntry[] {
   const accountCreationFaq: FaqEntry = {
     q: ACCOUNT_CREATION_FAQ_Q,
     a: accountCreationEnabled
@@ -95,7 +150,7 @@ export function getFaqs(accountCreationEnabled: boolean): FaqEntry[] {
       : `${ACCOUNT_CREATION_PAUSED_NOTE} You can still sign in and finish setup if you already have a GoClaim account.`,
   };
 
-  const faqs = BASE_FAQS.map((faq) => {
+  const faqs = getBaseFaqs(now).map((faq) => {
     if (faq.q === SETUP_FAQ_Q && !accountCreationEnabled) {
       return {
         ...faq,
